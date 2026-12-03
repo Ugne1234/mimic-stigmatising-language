@@ -1,0 +1,103 @@
+# ============================================================================
+# Configuration for the MIMIC implicit-bias analysis pipeline.
+# Edit this file rather than the code. All scripts read from here.
+# ============================================================================
+
+project:
+  # Your own Google Cloud billing project (NOT physionet-data).
+  # BigQuery bills queries to this project; the MIMIC data lives in
+  # the public `physionet-data` project which you query but are not billed
+  # for storage of.
+  gcp_billing_project: "your-gcp-project-id"
+  random_seed: 42
+
+# Which dataset to run. Switch this to "mimiciii" for the validation run.
+# Each entry points at the BigQuery dataset names. Confirm the exact dataset
+# names in your BigQuery console — PhysioNet sometimes versions them
+# (e.g. mimiciv_3_1_hosp). Update here if so.
+dataset: "mimiciv"
+
+datasets:
+  mimiciv:
+    sql_file: "sql/cohort_mimiciv.sql"
+    # Used only for documentation/templating; the SQL file references these.
+    hosp: "physionet-data.mimiciv_hosp"
+    icu: "physionet-data.mimiciv_icu"
+    note: "physionet-data.mimiciv_note"
+    derived: "physionet-data.mimiciv_derived"
+  mimiciii:
+    sql_file: "sql/cohort_mimiciii.sql"
+    base: "physionet-data.mimiciii_clinical"
+    notes: "physionet-data.mimiciii_notes"
+    derived: "physionet-data.mimiciii_derived"
+
+cohort:
+  # Pilot sample size (number of patients / notes to pull). Set to a large
+  # number or 0 to disable sampling once you scale up from the pilot.
+  sample_n_notes: 2000
+  min_age: 18
+  first_icu_stay_only: true
+  # Discharge summaries are the richest narrative; radiology is terser.
+  note_category: "discharge"   # mimic-iv: "discharge" or "radiology"
+
+paths:
+  cohort_parquet: "data/cohort.parquet"
+  scored_parquet: "data/cohort_scored.parquet"
+  results_dir: "results"
+
+preprocess:
+  # Remove MIMIC de-identification placeholders like [**Name**] / ___ .
+  strip_deid_tokens: true
+  lowercase_for_lexicon: true
+  min_note_chars: 100
+
+sentiment:
+  use_vader: true
+  # Optional transformer sentiment model (set use_transformer: true to enable).
+  use_transformer: false
+  transformer_model: "cardiffnlp/twitter-roberta-base-sentiment-latest"
+
+dismissive:
+  stigmatizing_lexicon: "lexicons/stigmatizing_terms.txt"
+  doubt_markers_lexicon: "lexicons/doubt_markers.txt"
+  # Count per this many tokens to normalise for note length.
+  rate_per_tokens: 1000
+
+bias_signal:
+  # Sentence-embedding model pre-trained on biomedical text.
+  # Good options:
+  #   pritamdeka/S-BioBert-snli-multinli-stsb   (sentence-transformers, biomedical)
+  #   emilyalsentzer/Bio_ClinicalBERT           (needs mean-pooling, clinical)
+  embedding_model: "pritamdeka/S-BioBert-snli-multinli-stsb"
+  # Sensitivity-analysis model (proposal 3.2). Run the pipeline twice.
+  embedding_model_alt: "all-MiniLM-L6-v2"
+  batch_size: 32
+  # Score notes at sentence level then aggregate to note level.
+  unit: "sentence"          # "sentence" or "note"
+  aggregate: "mean"          # how to pool sentence scores to a note score
+  # Anchor phrases define the bias axis. The note's projection onto the
+  # (dismissive - professional) direction is the continuous bias score.
+  anchor_dismissive:
+    - "the patient is being dramatic and exaggerating symptoms"
+    - "patient is non-compliant and difficult"
+    - "patient is uncooperative and agitated for no clear reason"
+    - "patient is a poor historian and unreliable"
+    - "patient is drug seeking"
+    - "patient claims to have pain"
+  anchor_professional:
+    - "the patient reports symptoms and is being evaluated"
+    - "patient is engaged with the care plan"
+    - "patient is calm and cooperative with the team"
+    - "patient provides a clear and detailed history"
+    - "patient is managing pain with the prescribed regimen"
+    - "patient has pain documented on examination"
+
+regression:
+  outcome: "bias_score"          # also re-runs for sentiment_compound, stigma_rate
+  # Reference levels for categorical predictors.
+  race_reference: "White"
+  gender_reference: "M"
+  severity_var: "sofa"           # mimic-iv: sofa / sapsii / apsiii ; mimic-iii: oasis/sapsii
+  covariates: ["age", "severity", "diagnosis_category"]
+  include_interaction: true       # race x gender
+  collapse_race_to: "groups"      # "groups" = White/Black/Hispanic/Asian/Other; "raw" = as-is

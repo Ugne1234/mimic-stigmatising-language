@@ -1,0 +1,31 @@
+# Doubt / skepticism markers (CARE-SD-style): words that frame patient-reported
+# information as uncertain or not credible. Lowercase, one per line.
+claims
+claimed
+claims to
+insists
+insists that
+reports
+reportedly
+alleges
+alleged
+allegedly
+states
+states that
+denies
+admits
+admits to
+supposedly
+apparently
+seemingly
+purportedly
+so-called
+quote unquote
+in quotes
+self-reported
+self reported
+according to the patient
+per patient
+patient states
+patient reports
+patient claims

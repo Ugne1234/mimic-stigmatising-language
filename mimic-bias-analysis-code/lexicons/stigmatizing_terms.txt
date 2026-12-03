@@ -1,0 +1,76 @@
+# Stigmatizing / negative-evaluative descriptors reported in clinical-language
+# bias studies (Sun et al. 2022 Health Affairs; Goddu et al. 2018 J Gen Intern
+# Med; P. Park et al. 2021; CARE-SD). One term/phrase per line, lowercase.
+# These are CANDIDATE markers, not proof of bias - context matters, which is why
+# the embedding bias-signal complements this lexicon count. Edit freely.
+#
+# --- behaviour / character framing ---
+non-compliant
+noncompliant
+non compliant
+not compliant
+combative
+agitated
+belligerent
+hostile
+aggressive
+uncooperative
+uncooperative
+difficult
+challenging
+manipulative
+demanding
+needy
+attention seeking
+attention-seeking
+drama
+dramatic
+hysterical
+angry
+argumentative
+defensive
+resistant
+refuses
+refused
+declines to
+unwilling
+poorly motivated
+unmotivated
+# --- credibility / doubt framing ---
+claims
+claimed
+claiming
+insists
+insisted
+states that
+reportedly
+alleges
+alleged
+supposedly
+apparently
+so-called
+malingering
+malingerer
+secondary gain
+symptom magnification
+exaggerating
+exaggerated
+# --- substance / lifestyle framing ---
+drug seeking
+drug-seeking
+drug seeker
+narcotic seeking
+abuser
+abusing
+addict
+intoxicated
+# --- adherence / engagement framing ---
+poor historian
+unreliable historian
+vague historian
+no show
+no-show
+missed appointment
+lost to follow up
+non adherent
+nonadherent
